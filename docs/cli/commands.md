@@ -10,7 +10,7 @@ Asena CLI provides command-line utilities to help you manage your Asena applicat
 
 ## Installation
 
-**Prerequisite:** [Bun runtime](https://bun.sh) (v1.4 or higher)
+**Prerequisite:** [Bun runtime](https://bun.sh) (v1.4 or higher for the CLI; v1.5.0 or higher for `bun lint` and `bun check` in generated projects)
 
 ```bash
 bun install -g @asenajs/asena-cli
@@ -33,7 +33,7 @@ Bootstrap a new Asena project with a complete development environment setup.
 - **Multi-Adapter Support** - Choose between Hono or Ergenecore adapters
 - **Project Structure** - Creates complete project structure with necessary files
 - **Default Components** - Generates default controller and server setup
-- **Development Tools** - Optional ESLint and formatting with `bun fmt`
+- **Development Tools** - Optional Bun-native linting (`bun lint`), formatting (`bun fmt`), and type checking (`bun check`) configured in `bunfig.toml` — no ESLint or Prettier packages or config files
 - **Dependency Management** - Automatically installs required dependencies, and the version of `@asenajs/asena-cli` that is running as a dev dependency
 
 ### Usage
@@ -54,10 +54,10 @@ Interactive prompts may not work properly over SSH connections or in non-TTY env
 
 ```bash
 # Create with all features enabled
-asena create my-project --adapter=hono --logger --eslint --format
+asena create my-project --adapter=hono --logger --lint --format
 
 # Create in current directory without optional features
-asena create . --adapter=ergenecore --no-logger --no-eslint --no-format
+asena create . --adapter=ergenecore --no-logger --no-lint --no-format
 
 # Mix of CLI arguments and interactive prompts
 asena create my-app --adapter=hono  # Will prompt for remaining options
@@ -70,14 +70,33 @@ asena create my-app --adapter=hono  # Will prompt for remaining options
 | `[project-name]` | Project name (use `.` for current directory) | Any string | Prompted |
 | `--adapter <adapter>` | Adapter to use | `hono`, `ergenecore` | Prompted |
 | `--logger` / `--no-logger` | Setup Asena logger | boolean | `true` |
-| `--eslint` / `--no-eslint` | Setup ESLint | boolean | `true` |
+| `--lint` / `--no-lint` | Set up linting with `bun lint`: a `[lint]` table in `bunfig.toml` and the scripts `lint` (`bun lint --no-script`) and `lint:fix` (`bun lint --no-script --fix`). Needs Bun 1.5.0 or later | boolean | `true` |
 | `--format` / `--no-format` | Set up formatting with `bun fmt`: a `[fmt]` table in `bunfig.toml` and the scripts `format` (`bun fmt --no-config`) and `format:check` (`bun fmt --check --no-config`). Needs Bun 1.4.4 or later | boolean | `true` |
+| `--eslint` / `--no-eslint` | Deprecated aliases of `--lint` / `--no-lint`; they print a warning. Combining one with the opposite `--lint` flag is an error | boolean | - |
 | `--prettier` / `--no-prettier` | Deprecated aliases of `--format` / `--no-format`; they print a warning. Combining one with the opposite `--format` flag is an error | boolean | - |
 | `--skip-install` | Skip dependency installation; the dependencies are written to `package.json` for a later `bun install` | boolean | `false` |
 
-When the target directory already has a `bunfig.toml`, `asena create` keeps its other settings and adds the `[fmt]`
-table. Keys an existing `[fmt]` table already sets keep their values, and `asena create` names the ones that differ from
+When the target directory already has a `bunfig.toml`, `asena create` keeps its other settings and adds the `[lint]` and `[fmt]`
+tables. Keys an existing `[fmt]` table already sets keep their values, and `asena create` names the ones that differ from
 its own. `asena create` exits with code `1` when it fails.
+
+### Generated Scripts
+
+Generated projects use Bun 1.5's built-in linter, formatter, and type checker instead of ESLint and Prettier (requiring Bun >= 1.5.0 for `bun lint` and `bun check`, >= 1.4.4 for `bun fmt`):
+
+| Script | Command | Notes |
+|:-------|:--------|:------|
+| `lint` | `bun lint --no-script` | Reads `[lint]` from `bunfig.toml` |
+| `lint:fix` | `bun lint --no-script --fix` | Auto-fixes lint findings |
+| `format` | `bun fmt --no-config` | Reads `[fmt]` from `bunfig.toml` and ignores parent Prettier configs |
+| `format:check` | `bun fmt --check --no-config` | Checks formatting without modifying files |
+| `typecheck` | `bun check --no-script -p tsconfig.json` | Type checks with Bun's built-in checker |
+| `check` | `bun run lint && bun run format:check` | Added when both lint and format are enabled |
+| `check:fix` | `bun run lint:fix && bun run format` | Added when both lint and format are enabled |
+
+::: info Why `--no-script`?
+A `package.json` script named `lint`, `check`, or `fmt` shadows Bun's built-in command of the same name. Passing `--no-script` ensures Bun invokes the built-in tool instead of recursing into the `package.json` script.
+:::
 
 ### Interactive Prompts
 
@@ -87,8 +106,7 @@ When using interactive mode without CLI arguments:
 ✔ Enter your project name: my-asena-app
 ✔ Select adapter: Ergenecore
 ✔ Do you want to setup logger? Yes
-✔ Do you want to setup ESLint? Yes
-✔ Set up formatting (bun fmt)? Yes
+✔ Set up lint & format (bun)? Yes
 ⠙ Creating asena project...
 ```
 
@@ -109,8 +127,7 @@ my-asena-app/
 ├── package.json
 ├── tsconfig.json
 ├── .gitignore
-├── eslint.config.cjs            # Only when ESLint is enabled
-└── bunfig.toml                  # [fmt] table, only when formatting is enabled
+└── bunfig.toml                  # [lint] and/or [fmt] tables, when lint or format is enabled
 ```
 
 ::: info Directories are created on demand
