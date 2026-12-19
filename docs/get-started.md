@@ -10,7 +10,7 @@ Get up and running with Asena in minutes. This guide shows you how to create you
 
 ## Prerequisites
 
-- [Bun](https://bun.sh) v1.4 or higher
+- [Bun](https://bun.sh) v1.4 or higher (v1.5.0 or higher for `bun lint` and `bun check` in projects created with the CLI)
 
 **Verify Bun installation:**
 
@@ -39,8 +39,7 @@ Answer the interactive prompts:
 ```bash
 ✔ Enter your project name: my-app
 ✔ Select adapter: Ergenecore
-✔ Do you want to setup ESLint? No
-✔ Set up formatting (bun fmt)? No
+✔ Set up lint & format (bun)? No
 ```
 
 ### 3. Start Development Server

@@ -43,7 +43,7 @@ This guide walks you through creating your first Asena project from scratch, inc
 
 ## Prerequisites
 
-- [Bun runtime](https://bun.sh) v1.4 or higher
+- [Bun runtime](https://bun.sh) v1.5.0 or higher (v1.4 for the CLI itself; v1.5.0 is required for `bun lint` and `bun check` in generated projects)
 - Asena CLI installed globally
 
 **Verify installations:**
@@ -81,8 +81,7 @@ Answer the prompts:
 ✔ Enter your project name: my-asena-app
 ✔ Select adapter: Ergenecore
 ✔ Do you want to setup logger? Yes
-✔ Do you want to setup ESLint? Yes
-✔ Set up formatting (bun fmt)? Yes
+✔ Set up lint & format (bun)? Yes
 ⠙ Creating asena project...
 ```
 
@@ -96,7 +95,7 @@ If you're working over SSH or in a CI/CD pipeline, interactive prompts won't wor
 
 ```bash
 # Create project with all options via CLI arguments
-asena create my-asena-app --adapter=ergenecore --logger --eslint --format
+asena create my-asena-app --adapter=ergenecore --logger --format
 ```
 :::
 

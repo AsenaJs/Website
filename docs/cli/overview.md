@@ -26,7 +26,7 @@ Asena CLI provides essential tools for building and managing Asena applications:
   <div class="info-card">
     <span class="ic-kicker">🚀 Setup</span>
     <div class="ic-title">Quick Project Setup</div>
-    <p class="ic-desc">Create a fully configured Asena project in seconds with interactive prompts for adapter selection, ESLint, and formatting with bun fmt.</p>
+    <p class="ic-desc">Create a fully configured Asena project in seconds with interactive prompts for adapter selection, linting, and formatting with Bun.</p>
   </div>
   <div class="info-card">
     <span class="ic-kicker">🔧 Generation</span>
@@ -86,7 +86,7 @@ asena dev start
 
 ## Requirements
 
-- **Bun Runtime** - v1.4 or higher; v1.4.4 or higher for `bun fmt`, which formats the projects `asena create` sets up formatting for (the default)
+- **Bun Runtime** - v1.4 or higher; v1.5.0 or higher for `bun lint` and `bun check` in generated projects (`bun fmt` needs v1.4.4 or higher)
 - **TypeScript** - 5.x, 6.x or 7.x (installed automatically)
 
 ## Related
