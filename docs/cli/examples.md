@@ -95,7 +95,7 @@ If you're working over SSH or in a CI/CD pipeline, interactive prompts won't wor
 
 ```bash
 # Create project with all options via CLI arguments
-asena create my-asena-app --adapter=ergenecore --logger --format
+asena create my-asena-app --adapter=ergenecore --logger --lint --format
 ```
 :::
 
