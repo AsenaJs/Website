@@ -174,6 +174,7 @@ export default defineConfig({
                     {text: "MockComponent API", link: "/docs/testing/mock-component"},
                     {text: "createTestApp", link: "/docs/testing/test-app"},
                     {text: "createWebTest", link: "/docs/testing/web-test"},
+                    {text: "Architecture Testing", link: "/docs/testing/architecture"},
                     {text: "Examples", link: "/docs/testing/examples"},
                 ],
             },

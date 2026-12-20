@@ -791,6 +791,21 @@ command.
 It `PING`s the cache client and says nothing about whether this instance's **reply channel** is being served, which is what decides whether a `send()` can complete. For an instance running `RedisMicroserviceTransport`, the readiness signal is the transport's `isConnected` (already wired into Asena's health endpoint) — see [Delivery Guarantees](#delivery-guarantees).
 :::
 
+## Architecture Rules
+
+`@asenajs/asena-redis/arch` checks the cache wiring in an [architecture test](/docs/testing/architecture), without booting: a `@RedisCache` class exists and is the only one, every cache decorator resolves to one `@Redis` service, no method carries both `@Cacheable` and `@CachePut`, and no cached component is created before post-processing.
+
+```typescript
+import { loadArchProject, presets } from '@asenajs/asena/arch';
+import { redisRules } from '@asenajs/asena-redis/arch';
+
+const app = await loadArchProject();
+
+app.verify([...presets.recommended(app), ...redisRules.recommended(app)]);
+```
+
+`noCachedRouteHandlers` is opt-in: add it when route handlers answer with `context.send()`. Needs `@asenajs/asena` 0.13.2 or newer. See [the rule table](/docs/testing/architecture#redis-rules).
+
 ## Related
 
 - [WebSocket](/docs/concepts/websocket) - WebSocket implementation guide
