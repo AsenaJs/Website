@@ -39,6 +39,8 @@ accept it as a peer: `@asenajs/ergenecore` 5.1.0, `@asenajs/hono-adapter` 5.2.0,
 - **[Redis cache decorators](/docs/packages/redis#caching-decorators)** *(asena-redis 4.1.0)* - `@Cacheable`, `@CachePut` and `@CacheEvict` put the caching policy on a service method instead of repeating the read, compute and write steps inside it
 - **[Formatting with `bun fmt`](/docs/cli/commands#cli-options)** *(CLI 0.14.0)* - `asena create --format`, the default, sets up `bun fmt` through a `[fmt]` table in `bunfig.toml` and needs Bun 1.4.4 or later; `--prettier` / `--no-prettier` are deprecated aliases that print a warning
 - **[Bun-native lint, format and type check](/docs/cli/commands#asena-create)** *(CLI 0.15.0)* - `asena create` configures `bun lint` (`[lint]`) and `bun fmt` (`[fmt]`) in `bunfig.toml` and type checks with `bun check`, with no ESLint or Prettier dependencies or config files (needs Bun 1.5.0 or later); `--eslint` and `--prettier` stay accepted as deprecated aliases
+- **[Architecture testing](/docs/testing/architecture)** *(core 0.13.2)* - `@asenajs/asena/arch` loads the application into a model of its components, routes, files and methods and checks rules in a `bun test`: dependency direction, cycles, unresolved injections, duplicate routes, layered, onion and diagram architectures, module boundaries, custom rules with `app.rule()`, `freeze` baselines and Mermaid / DOT / JSON export, with `presets.recommended` and `presets.strict`
+- **[Package rule packs](/docs/testing/architecture#package-rule-packs)** - each package checks its own conventions from an `/arch` subpath, on core 0.13.2 or newer: `@asenajs/asena-drizzle` 4.2.0 (`drizzleRules`), `@asenajs/asena-redis` 4.2.0 (`redisRules`), `@asenajs/asena-auth` 1.1.0 (`authRules`), `@asenajs/asena-openapi` 3.3.0 (`openApiRules`) and `@asenajs/asena-kafka` 4.1.0 (`kafkaRules`)
 - **TypeScript 6 and 7** - every official package with a `typescript` peer range accepts 5.x, 6.x and 7.x, and `asena create` projects pass their own lint, `format:check`, `tsc` and `asena doctor` checks on TypeScript 7 with `strict: true` *(CLI 0.14.0)*
 
 ### New in v0.12
@@ -120,6 +122,7 @@ accept it as a peer: `@asenajs/ergenecore` 5.1.0, `@asenajs/hono-adapter` 5.2.0,
 - **[createTestApp](/docs/testing/test-app)** - Boot a full application in a test, replace any registered component with a mock, and assert on real HTTP responses with a fluent chain
 - **[createWebTest](/docs/testing/web-test)** - Controller-slice testing: routing, middlewares and validators stay real while every other dependency is auto-mocked
 - **Unix Socket Dispatch** - Run the adapter's real routing pipeline without occupying a TCP port, so parallel suites never collide
+- **[Architecture Testing](/docs/testing/architecture)** - Rules on the component graph, routes, files and methods in a `bun test`, with presets, layered / onion / diagram architectures, modules, custom rules, baselines and package rule packs
 
 ### Adapters
 
@@ -276,6 +279,7 @@ We welcome contributions in many forms:
 - **v0.11.0** - Released August 2026 (`imports`, `@Value`, `createTestApp` dependency closure, `asena doctor`, wrapper-based `asena build`, lazy decorator options, drizzle transaction boot guard). **Breaking:** both adapters moved to 4.0.0 for unified context semantics, and every official package took a major to require core 0.11
 - **v0.12.0** - Released October 2026 (Route context contracts, `validatorCache`, OpenAPI from contracts, the `@asenajs/asena/auth` contract, one middleware order on both adapters, canonical duplicate-route detection, `WebSocketOriginMiddleware`). **Breaking:** both adapters moved to 5.0.0 — `RateLimiterMiddleware` keys on the connecting peer
 - **v0.13.0** - Released November 2026 (`@ExceptionHandler` with `@Catch` / `@NotFound`, ready-made status exceptions, `asena console`). **Deprecated:** `@Config.onError` and `onNotFound`
+- **v0.13.2** - Released December 2026 (Architecture testing with `@asenajs/asena/arch`; rule packs in `@asenajs/asena-drizzle` 4.2.0, `@asenajs/asena-redis` 4.2.0, `@asenajs/asena-auth` 1.1.0, `@asenajs/asena-openapi` 3.3.0 and `@asenajs/asena-kafka` 4.1.0)
 - **v1.0.0** - TBD (Plugin system). **Breaking:** removes `@Config.onError` and `onNotFound`
 
 ::: tip Follow Progress

@@ -395,6 +395,21 @@ response() {
 }
 ```
 
+## Architecture Rules
+
+`@asenajs/asena-openapi/arch` checks in an [architecture test](/docs/testing/architecture) that every `@Hidden()` mark actually hides something: class-level marks sit on controllers, method-level marks on route handlers.
+
+```typescript
+import { loadArchProject, presets } from '@asenajs/asena/arch';
+import { openApiRules } from '@asenajs/asena-openapi/arch';
+
+const app = await loadArchProject();
+
+app.verify([...presets.recommended(app), ...openApiRules.recommended(app)]);
+```
+
+`documentedRoutesDeclareInput` is opt-in: it requires every published `POST`, `PUT` and `PATCH` route to declare a contract or validator. Needs `@asenajs/asena` 0.13.2 or newer. See [the rule table](/docs/testing/architecture#openapi-rules).
+
 ## Related
 
 - [Validation](/docs/concepts/validation) - Route context contracts and validators, the source of the schemas

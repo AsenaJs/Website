@@ -28,6 +28,11 @@ Asena's testing utilities work exclusively with Bun's native test runner. They u
     <div class="ic-title">createWebTest</div>
     <p class="ic-desc">Only the web layer is real; everything else is mocked.</p>
   </a>
+  <a class="info-card" href="/docs/testing/architecture">
+    <span class="ic-kicker">Structure</span>
+    <div class="ic-title">Architecture Testing</div>
+    <p class="ic-desc">Layers, dependency direction and package conventions, checked in a test.</p>
+  </a>
   <a class="info-card" href="/docs/testing/examples">
     <span class="ic-kicker">Patterns</span>
     <div class="ic-title">Testing Examples</div>
@@ -358,5 +363,6 @@ mocks.createUserFn.mockResolvedValue({ id: 'user-123' });
 - [MockComponent API](/docs/testing/mock-component) - Complete API reference and advanced usage
 - [createTestApp](/docs/testing/test-app) - Full-application testing with real HTTP
 - [createWebTest](/docs/testing/web-test) - Controller-slice testing with automatic mocks
+- [Architecture Testing](/docs/testing/architecture) - Rules for layers, dependencies, routes and package conventions
 - [Examples](/docs/testing/examples) - Real-world testing patterns for controllers, services, and WebSockets
 - [Bun Test Documentation](https://bun.sh/docs/cli/test) - Learn more about Bun's test runner

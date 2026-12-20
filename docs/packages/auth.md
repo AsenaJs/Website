@@ -846,6 +846,21 @@ await app.get('/me', { headers: { authorization: `Bearer ${token}` } }).expectSt
 `TestAuthProvider` trusts a request header. It is published only under the `/testing` subpath; never register it in an application.
 :::
 
+## Architecture Rules
+
+`@asenajs/asena-auth/arch` checks the guard wiring in an [architecture test](/docs/testing/architecture), without booting: `@Protected`, `@Public` and `@Roles` sit only on controllers, and every protected route has a registered provider to serve it.
+
+```typescript
+import { loadArchProject, presets } from '@asenajs/asena/arch';
+import { authRules } from '@asenajs/asena-auth/arch';
+
+const app = await loadArchProject();
+
+app.verify([...presets.recommended(app), ...authRules.recommended(app)]);
+```
+
+`routesDeclareAccess` is opt-in: it requires every route to carry `@Protected`, `@Roles` or `@Public`. Needs `@asenajs/asena` 0.13.2 or newer. See [the rule table](/docs/testing/architecture#auth-rules).
+
 ## Helpers and Constants
 
 | Export | Description |

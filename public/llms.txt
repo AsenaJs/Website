@@ -78,6 +78,7 @@
 - [MockComponent API](https://asena.sh/raw/testing/mock-component.md): Complete API reference for Asena's automatic dependency mocking utilities
 - [createTestApp](https://asena.sh/raw/testing/test-app.md): Boot a full Asena application in a test, swap any component for a mock, and assert on real HTTP responses
 - [createWebTest](https://asena.sh/raw/testing/web-test.md): Boot only the web layer of an Asena application - controllers, middlewares and validators are real, everything else is auto-mocked
+- [Architecture Testing](https://asena.sh/raw/testing/architecture.md): Check layering, dependency direction, cycles, injections, routes and package conventions of an Asena application in a bun test, with presets, custom rules, baselines and package rule packs
 - [Testing Examples](https://asena.sh/raw/testing/examples.md): Real-world testing patterns for controllers, services, WebSockets, and middleware in Asena
 
 ## Optional

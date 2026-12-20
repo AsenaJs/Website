@@ -1135,6 +1135,21 @@ export class UserRepository extends BaseRepository<typeof users> {
 }
 ```
 
+## Architecture Rules
+
+`@asenajs/asena-drizzle/arch` checks the data-access conventions in an [architecture test](/docs/testing/architecture): `@Transaction` methods live in services, repositories are injected only into services, and controllers, WebSocket namespaces and middlewares do not import `drizzle-orm`.
+
+```typescript
+import { loadArchProject, presets } from '@asenajs/asena/arch';
+import { drizzleRules } from '@asenajs/asena-drizzle/arch';
+
+const app = await loadArchProject();
+
+app.verify([...presets.recommended(app), ...drizzleRules.recommended(app)]);
+```
+
+Needs `@asenajs/asena` 0.13.2 or newer. See [the rule table](/docs/testing/architecture#drizzle-rules).
+
 ## Related
 
 - [Services](/docs/concepts/services) - Calling repositories from your domain services

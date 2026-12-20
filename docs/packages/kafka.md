@@ -591,6 +591,21 @@ Kafka guarantees order within a partition, not across a topic. Give related mess
 
 The transport's `isConnected` feeds Asena's health endpoint — `503` means either the broker probe is failing **or** the reply consumer is not fetching, i.e. this instance cannot complete a `send()`. Wire it into your orchestrator's readiness checks. After a broker outage an instance stays 503 until its reply consumer has rejoined, which can take tens of seconds; a liveness probe must be more forgiving than the readiness probe, or the orchestrator will restart pods that were about to recover on their own.
 
+## Architecture Rules
+
+`@asenajs/asena-kafka/arch` checks in an [architecture test](/docs/testing/architecture) that a `@Kafka` service is used only from `@Service`, `@Component` and `@Config` classes, so producing and consuming stay in the service layer.
+
+```typescript
+import { loadArchProject, presets } from '@asenajs/asena/arch';
+import { kafkaRules } from '@asenajs/asena-kafka/arch';
+
+const app = await loadArchProject();
+
+app.verify([...presets.recommended(app), ...kafkaRules.recommended(app)]);
+```
+
+Needs `@asenajs/asena` 0.13.2 or newer. See [the rule table](/docs/testing/architecture#kafka-rules).
+
 ## Troubleshooting
 
 ### `TimeoutNegativeWarning` on startup
