@@ -27830,10 +27830,13 @@ describe('architecture', () => {
       .shouldNot()
       .dependOn(app.repositories())
       .because('data access goes through a service')
+      .allowEmpty()
       .verify();
   });
 });
 ```
+
+`allowEmpty()` keeps the second rule passing in an application without controllers or repositories: a rule fails on an empty selection or target by default (see [Rule Options](#rule-options)).
 
 `loadArchProject()` reads `sourceFolder` and `rootFile` from `asena-config.ts` in the current directory, which is the project root when you run `bun test` there.
 
@@ -27876,7 +27879,7 @@ Every option is optional; the values above are the defaults (`sourceFolder` and 
 |---|---|
 | `root` | Project root. Every path in the model and in the options is relative to it |
 | `sourceFolder` | Folder to scan. Every `.ts`, `.js`, `.tsx` and `.jsx` file below it is read and imported, `node_modules` and dot-folders excluded |
-| `rootFile` | The entry file. It is **read as text and never imported**, so loading never starts the server |
+| `rootFile` | The entry file. The loader **reads it as text and never imports it**; a scanned file that imports it fails the load (one exception: an [indirect import](#known-limits)) |
 | `exclude` | Globs relative to `root` that are not scanned. Replaces the default list, so keep the test patterns when you add your own |
 | `include` | Components that come from packages and that the entry file registers through `imports` |
 | `components` | An explicit list of classes. When given, no file is scanned |
@@ -27889,7 +27892,7 @@ Every option is optional; the values above are the defaults (`sourceFolder` and 
 
 Every scanned file is imported, one after another in sorted order, so the model holds the real decorator metadata your application runs with. Code at the top level of a module runs during loading. A `process.exit()` call during an import is intercepted and reported, and an import that does not settle within `importTimeout` fails the load.
 
-The entry file is only read: its imports become part of the file model, and `app.files()` includes it. Because it is never imported, a component declared in it would be invisible, so loading fails on one unless `ignoreEntryComponents: true`. A scanned file that imports the entry file fails the load too, since importing it would start the application.
+The entry file is only read: its imports become part of the file model, and `app.files()` includes it. Because it is never imported, a component declared in it would be invisible, so loading fails on one unless `ignoreEntryComponents: true`. A scanned file that imports the entry file fails the load too, since importing it would start the application; an import through a file outside the scan is not caught (see [Known Limits](#known-limits)).
 
 ### Components From Packages: `include`
 
@@ -28010,12 +28013,14 @@ const big = app.components().that('has more than five dependencies', (component)
 `should()` starts a positive assertion and `shouldNot()` a negated one. Each returns an `ArchRule`.
 
 ```typescript
-app.controllers().should().resideIn('src/controllers/**').verify();
-app.services().shouldNot().importPackage('hono').verify();
+app.controllers().should().resideIn('src/controllers/**').allowEmpty().verify();
+app.services().shouldNot().importPackage('hono').allowEmpty().verify();
 app.routes().path('/admin/**').should().beProtected().verify();
 app.files().inFolder('src/domain').shouldNot().importPackage('drizzle-orm').verify();
-app.methods().of(app.services()).shouldNot().haveNameMatching(/^handle/).verify();
+app.methods().of(app.services()).shouldNot().haveNameMatching(/^handle/).allowEmpty().verify();
 ```
+
+The `/admin/**` and `src/domain` rules have no `allowEmpty()` on purpose: they name a path the project is expected to have, so a selection that matches nothing points to a typo and fails. Add `allowEmpty()` where an empty selection is legitimate, such as an application without controllers.
 
 ### Components
 
@@ -28041,8 +28046,8 @@ app.methods().of(app.services()).shouldNot().haveNameMatching(/^handle/).verify(
 A dependency has a kind: `inject` (`@Inject`), `strategy` (`@Strategy`), `middleware` (a middleware a controller or route uses) or `import` (the file imports a project component as a value and the class body uses it, with no injection of the same target):
 
 ```typescript
-app.controllers().shouldNot().dependOn(app.repositories(), { via: 'inject' }).verify();
-app.controllers().shouldNot().dependOn(app.repositories(), { transitive: true }).verify();
+app.controllers().shouldNot().dependOn(app.repositories(), { via: 'inject' }).allowEmpty().verify();
+app.services().shouldNot().dependOn(app.controllers(), { transitive: true }).allowEmpty().verify();
 ```
 
 ### Routes
@@ -28094,6 +28099,8 @@ app
   .verify();
 ```
 
+The sample shows every option at once. `LegacyReportController` stands for a controller of your project that has this violation: an `ignoring` entry that matches no violation fails the rule, so add one only for a finding your project actually has.
+
 | Option | Effect |
 |---|---|
 | `because(reason)` | Printed under the rule title when it fails |
@@ -28144,7 +28151,7 @@ Both return `ArchRule[]` and allow empty selections, so an application without r
 ```typescript
 app.verify([
   ...presets.recommended(app),
-  app.services().shouldNot().importPackage('hono'),
+  app.services().shouldNot().importPackage('hono').allowEmpty(),
 ]);
 ```
 
@@ -28164,12 +28171,14 @@ app
       web: ['service'],
       service: ['data'],
     },
-    exhaustive: true,
   })
+  .allowEmpty()
   .verify();
 ```
 
-`access` lists the layers each layer may depend on. Access inside a layer is always allowed, and a layer missing from `access` may depend on no other layer. With `exhaustive: true`, a component that belongs to no layer is a violation.
+`access` lists the layers each layer may depend on. Access inside a layer is always allowed, and a layer missing from `access` may depend on no other layer. With `exhaustive: true`, a component that belongs to no layer is a violation; the sample would then also need layers for `@Config` classes, middlewares and every other kind the application has.
+
+A layer that matches nothing fails the rule unless `allowEmpty()`; the sample allows it because an application without repositories leaves `data` empty. The file-based samples below leave it out, so a mistyped folder fails.
 
 All layers are component selections or all are file selections; mixing them throws, and so does a subject that belongs to two layers. Between file layers, an injection counts as a dependency as well as an import.
 
@@ -28223,10 +28232,11 @@ app
     Service: app.services().except(app.repositories()),
     Data: app.repositories(),
   })
+  .allowEmpty()
   .verify();
 ```
 
-Every node of the diagram must appear in the layers map. Arrows with labels (`A -->|reads| B`), dotted (`-.->`) and thick (`==>`) arrows are read; a line that cannot be parsed throws.
+`allowEmpty()` lets the `Data` layer be empty in an application without repositories, as in `layered`. Every node of the diagram must appear in the layers map. Arrows with labels (`A -->|reads| B`), dotted (`-.->`) and thick (`==>`) arrows are read; a line that cannot be parsed throws.
 
 ## Modules
 
@@ -28266,10 +28276,11 @@ app
       ? null
       : { message: `${method.component.name}.${method.name} starts a transaction outside a service` },
   )
+  .allowEmpty()
   .verify();
 ```
 
-The drizzle pack ships this rule as [`transactionsOnlyInServices`](#drizzle-rules); the same shape works for metadata of your own decorators.
+The drizzle pack ships this rule as [`transactionsOnlyInServices`](#drizzle-rules); the same shape works for metadata of your own decorators. `allowEmpty()` keeps it passing in a project with no `@Transaction` method, as the packaged rule does.
 
 A finding is `{ message, file?, line?, key?, help? }`. `file` and `line` default to the subject's location. `key` identifies the finding in a [baseline](#baselines-freeze) and defaults to the message; set it when the message holds something that changes, such as a count. The check must be synchronous.
 
@@ -28389,13 +28400,17 @@ app.verify([...authRules.recommended(app), routesDeclareAccess(app)]);
 |---|:-:|---|
 | `hiddenOnlyOnControllers` | ✓ | A class-level `@Hidden()` on a component that is not a `@Controller`, where it hides nothing |
 | `hiddenOnlyOnRouteHandlers` | ✓ | A method-level `@Hidden()` on a method that handles no route, so the route it was meant for is still published |
-| `documentedRoutesDeclareInput` | opt-in | A published `POST`, `PUT` or `PATCH` route with neither a route context contract nor a validator, which the document shows as taking no input. Opt-in because a body verb without input (`POST /logout`) is a correct route |
+| `documentedRoutesDeclareInput` | opt-in | A published `POST`, `PUT` or `PATCH` route with neither a route context contract nor a validator, which the document shows as taking no input. Opt-in because a body verb without input (`POST /auth/logout`) is a correct route |
+
+A project with such a route adopts the rule and ignores that route:
 
 ```typescript
 import { documentedRoutesDeclareInput } from '@asenajs/asena-openapi/arch';
 
 app.verify([documentedRoutesDeclareInput(app).ignoring(/^POST \/auth\/logout /, 'takes no input')]);
 ```
+
+An `ignoring` entry that matches no violation fails the rule, so keep it only while the project has a `POST /auth/logout` route without input.
 
 ### Kafka {#kafka-rules}
 
